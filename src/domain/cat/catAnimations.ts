@@ -1,10 +1,10 @@
-import catSheetSrc from '../../assets/sprites/cat-placeholder.svg';
+import catSheetSrc from '../../assets/sprites/evo-frames.png';
 import type { AnimationDef, SpriteSheet } from './types';
 
 const sheet: SpriteSheet = {
   src: catSheetSrc,
-  frameWidth: 32,
-  frameHeight: 32,
+  frameWidth: 128,
+  frameHeight: 128,
   columns: 21,
 };
 

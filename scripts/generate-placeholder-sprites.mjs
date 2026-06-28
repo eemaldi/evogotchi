@@ -11,7 +11,7 @@ import path from 'node:path';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const FRAME_SIZE = 32;
+const FRAME_SIZE = 128;
 const COLUMNS = 21;
 
 // Frame ranges (must match src/domain/cat/catAnimations.ts):
@@ -27,37 +27,39 @@ const BODY_DARK = '#d9853f';
 const EAR = '#f08a3c';
 const EYE = '#1a1a1a';
 
+const SCALE = FRAME_SIZE / 32;
+
 function frameSvg(index) {
   const blinkClosed = index === 2; // one closed-eye frame inside idle-blink
-  const tailOffset = [4, -7][index - 4] ?? 0; // wag for idle-tailflick
+  const tailOffset = ([4, -7][index - 4] ?? 0) * SCALE; // wag for idle-tailflick
   const isWake = index >= 7 && index <= 9;
-  const earPerk = isWake ? (index - 7) * 2 : 0;
+  const earPerk = isWake ? (index - 7) * 2 * SCALE : 0;
   const isWalk = index >= 10 && index <= 12;
-  const legShift = isWalk ? [0, 3, 0][index - 10] : 0;
+  const legShift = isWalk ? [0, 3, 0][index - 10] * SCALE : 0;
   const isPurr = index >= 13 && index <= 15;
-  const purrPulse = isPurr ? [0, 1, 2][index - 13] : 0;
+  const purrPulse = isPurr ? [0, 1, 2][index - 13] * SCALE : 0;
   const isLookUp = index >= 16 && index <= 17;
-  const lookUpTilt = isLookUp ? [3, 5][index - 16] : 0;
+  const lookUpTilt = isLookUp ? [3, 5][index - 16] * SCALE : 0;
   const isJump = index >= 18 && index <= 20;
-  const jumpLift = isJump ? [0, 6, 2][index - 18] : 0;
-  const jumpLegShift = isJump ? [2, 4, 1][index - 18] : 0;
+  const jumpLift = isJump ? [0, 6, 2][index - 18] * SCALE : 0;
+  const jumpLegShift = isJump ? [2, 4, 1][index - 18] * SCALE : 0;
 
-  const eyeHeight = blinkClosed ? 1 : isPurr ? 1 : 4;
-  const tailX = 22 + tailOffset;
-  const bodyCy = 20 - jumpLift;
-  const eyeY = 16 - jumpLift - lookUpTilt;
+  const eyeHeight = (blinkClosed ? 1 : isPurr ? 1 : 4) * SCALE;
+  const tailX = 22 * SCALE + tailOffset;
+  const bodyCy = 20 * SCALE - jumpLift;
+  const eyeY = 16 * SCALE - jumpLift - lookUpTilt;
 
   return `
     <g transform="translate(${index * FRAME_SIZE}, 0)">
-      <ellipse cx="16" cy="${bodyCy}" rx="10" ry="8" fill="${BODY}" />
-      <polygon points="${8 - earPerk * 0.3},${10 - jumpLift} 11,${2 - jumpLift} 14,${11 - jumpLift}" fill="${EAR}" />
-      <polygon points="${24 + earPerk * 0.3},${10 - jumpLift} 21,${2 - jumpLift} 18,${11 - jumpLift}" fill="${EAR}" />
-      <rect x="${tailX}" y="${18 - Math.abs(tailOffset) * 0.4 - jumpLift}" width="6" height="3" fill="${BODY_DARK}" />
-      <rect x="11" y="${eyeY - eyeHeight / 2}" width="3" height="${eyeHeight}" fill="${EYE}" />
-      <rect x="18" y="${eyeY - eyeHeight / 2}" width="3" height="${eyeHeight}" fill="${EYE}" />
-      <rect x="10" y="${26 + legShift - jumpLegShift}" width="3" height="4" fill="${BODY_DARK}" />
-      <rect x="19" y="${26 - legShift - jumpLegShift}" width="3" height="4" fill="${BODY_DARK}" />
-      ${isPurr ? `<text x="26" y="${8 - purrPulse}" font-size="6" fill="#ff7fbf">~</text>` : ''}
+      <ellipse cx="${16 * SCALE}" cy="${bodyCy}" rx="${10 * SCALE}" ry="${8 * SCALE}" fill="${BODY}" />
+      <polygon points="${8 * SCALE - earPerk * 0.3},${10 * SCALE - jumpLift} ${11 * SCALE},${2 * SCALE - jumpLift} ${14 * SCALE},${11 * SCALE - jumpLift}" fill="${EAR}" />
+      <polygon points="${24 * SCALE + earPerk * 0.3},${10 * SCALE - jumpLift} ${21 * SCALE},${2 * SCALE - jumpLift} ${18 * SCALE},${11 * SCALE - jumpLift}" fill="${EAR}" />
+      <rect x="${tailX}" y="${18 * SCALE - Math.abs(tailOffset) * 0.4 - jumpLift}" width="${6 * SCALE}" height="${3 * SCALE}" fill="${BODY_DARK}" />
+      <rect x="${11 * SCALE}" y="${eyeY - eyeHeight / 2}" width="${3 * SCALE}" height="${eyeHeight}" fill="${EYE}" />
+      <rect x="${18 * SCALE}" y="${eyeY - eyeHeight / 2}" width="${3 * SCALE}" height="${eyeHeight}" fill="${EYE}" />
+      <rect x="${10 * SCALE}" y="${26 * SCALE + legShift - jumpLegShift}" width="${3 * SCALE}" height="${4 * SCALE}" fill="${BODY_DARK}" />
+      <rect x="${19 * SCALE}" y="${26 * SCALE - legShift - jumpLegShift}" width="${3 * SCALE}" height="${4 * SCALE}" fill="${BODY_DARK}" />
+      ${isPurr ? `<text x="${26 * SCALE}" y="${8 * SCALE - purrPulse}" font-size="${6 * SCALE}" fill="#ff7fbf">~</text>` : ''}
     </g>`;
 }
 
