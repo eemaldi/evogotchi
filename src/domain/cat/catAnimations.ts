@@ -26,13 +26,3 @@ export const walk = animation('walk', 10, 3, 6, true);
 export const purr = animation('purr', 13, 3, 3, true);
 export const lookUp = animation('look-up', 16, 2, 2, true);
 export const jump = animation('jump', 18, 3, 2, false);
-
-// idleTailflick is the awake-but-stationary pose used while active (see
-// PetView's animationForState) — only sleeping clips belong here.
-export const idleAnimations: AnimationDef[] = [idleBlink];
-
-export function pickRandomIdleAnimation(rng: () => number = Math.random): AnimationDef {
-  const index = Math.floor(rng() * idleAnimations.length);
-  const clampedIndex = Math.min(index, idleAnimations.length - 1);
-  return idleAnimations[clampedIndex];
-}

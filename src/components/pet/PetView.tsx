@@ -5,10 +5,10 @@ import { useCatStateMachine } from '../../hooks/useCatStateMachine';
 import { useMousePosition } from '../../hooks/useMousePosition';
 import { useTimeOfDay } from '../../hooks/useTimeOfDay';
 import {
+  idleBlink,
   idleTailflick,
   jump,
   lookUp,
-  pickRandomIdleAnimation,
   purr,
   transitionWake,
   walk,
@@ -17,7 +17,7 @@ import { computeWalkSpeed, isPointerAboveGround } from '../../domain/cat/movemen
 import type { AnimationDef } from '../../domain/cat/types';
 
 const PURR_DURATION_MS = 2500;
-const JUMP_DELAY_MS = 5000;
+const JUMP_DELAY_MS = 3000;
 const INACTIVITY_TIMEOUT_MS = 20000;
 // Matches the jump animation's own length (frameCount / fps), so the horizontal
 // leap lands exactly as the one-shot animation finishes.
@@ -36,10 +36,10 @@ const ZOOMED_GROUND_LEVEL_RATIO = 1 - (1 - GROUND_LEVEL_RATIO) * BACKGROUND_ZOOM
 // Evo's bounding box targets roughly 1/9th of the screen's area.
 const CAT_AREA_RATIO = 1 / 9;
 
-function animationForState(kind: string, idleAnimation: AnimationDef, isWalking: boolean): AnimationDef {
+function animationForState(kind: string, isWalking: boolean): AnimationDef {
   switch (kind) {
     case 'idle':
-      return idleAnimation;
+      return idleBlink;
     case 'transitioning':
       return transitionWake;
     case 'purring':
@@ -54,7 +54,6 @@ function animationForState(kind: string, idleAnimation: AnimationDef, isWalking:
 }
 
 export function PetView() {
-  const [idleAnimation] = useState(() => pickRandomIdleAnimation());
   const { state, dispatch } = useCatStateMachine();
   const timeOfDay = useTimeOfDay();
   const mousePosition = useMousePosition();
@@ -72,7 +71,7 @@ export function PetView() {
   mousePositionRef.current = mousePosition;
 
   const isMoving = state.kind === 'active' || state.kind === 'lookingUp';
-  const { frameWidth, frameHeight } = idleAnimation.sheet;
+  const { frameWidth, frameHeight } = idleBlink.sheet;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -192,13 +191,15 @@ export function PetView() {
     };
   }, [state.kind]);
 
+  // A click while already purring resets the duration instead of ending it.
+  const [purrResetCount, setPurrResetCount] = useState(0);
   useEffect(() => {
     if (state.kind !== 'purring') return;
     const timeout = setTimeout(() => dispatch({ type: 'PURR_COMPLETE' }), PURR_DURATION_MS);
     return () => clearTimeout(timeout);
-  }, [state.kind, dispatch]);
+  }, [state.kind, purrResetCount, dispatch]);
 
-  const animation = animationForState(state.kind, idleAnimation, isWalking);
+  const animation = animationForState(state.kind, isWalking);
 
   return (
     <div
@@ -214,7 +215,10 @@ export function PetView() {
         position={{ x: catX, y: catY }}
         scale={catScale}
         flipX={flipX}
-        onClick={() => dispatch({ type: 'CLICK' })}
+        onClick={() => {
+          if (state.kind === 'purring') setPurrResetCount((count) => count + 1);
+          dispatch({ type: 'CLICK' });
+        }}
         onAnimationComplete={() => {
           if (state.kind === 'transitioning') dispatch({ type: 'TRANSITION_COMPLETE' });
           if (state.kind === 'jumping') dispatch({ type: 'JUMP_COMPLETE' });

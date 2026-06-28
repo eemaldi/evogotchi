@@ -57,7 +57,7 @@ describe('PetView', () => {
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
   });
 
-  it('clicking again during purring returns to active immediately, without waiting out the purr duration', () => {
+  it('clicking again during purring resets the duration instead of ending it', () => {
     render(<PetView />);
     act(() => {
       fireEvent.click(getCatSprite());
@@ -71,8 +71,23 @@ describe('PetView', () => {
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'purring');
 
+    // most of the purr duration elapses, then a second click should restart it
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
     act(() => {
       fireEvent.click(getCatSprite());
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'purring');
+
+    // had the timer not reset, the original duration would have elapsed by now
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'purring');
+
+    act(() => {
+      vi.advanceTimersByTime(500);
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
   });
@@ -96,7 +111,7 @@ describe('PetView', () => {
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'lookingUp');
 
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(3000);
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'jumping');
 
@@ -126,7 +141,7 @@ describe('PetView', () => {
       vi.advanceTimersByTime(20);
     });
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(3000);
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'jumping');
     const groundY = getCatSprite().style.transform.match(/translate\([^,]+,\s*([-\d.]+)px\)/)?.[1];
@@ -164,7 +179,7 @@ describe('PetView', () => {
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'lookingUp');
 
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(3000);
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'jumping');
 

@@ -25,7 +25,7 @@ Run a single test file: `npx vitest run path/to/file.test.ts`.
 ```
 src/
 ├── domain/           # pure, framework-free logic — the main unit-test surface
-│   ├── cat/          # state machine, animation defs, idle-animation picker
+│   ├── cat/          # state machine, animation defs
 │   └── time/         # time-of-day calculation
 ├── hooks/            # thin React adapters over domain logic (useReducer/useEffect wrappers)
 ├── components/
@@ -42,7 +42,7 @@ src/
 
 `src/domain/cat/catStateMachine.ts` — a pure reducer, no React dependency.
 
-States: `idle` (default, sleeping animation; re-entered after a period of inactivity) → `transitioning` (one-shot "wake up" animation, triggered by clicking the idle cat) → `active` (walks horizontally toward the mouse) → `lookingUp` (sits and looks up when the pointer is held far above the ground) → `jumping` (one-shot jump after 5s spent looking up) → `purring` (triggered by clicking the cat in any of the above states; auto-resolves back to `active` after a timer, or immediately on another click).
+States: `idle` (default, sleeping animation; re-entered after a period of inactivity) → `transitioning` (one-shot "wake up" animation, triggered by clicking the idle cat) → `active` (sits awake when stationary, walks horizontally toward the mouse otherwise) → `lookingUp` (sits and looks up for `JUMP_DELAY_MS` — 3s — when the pointer is held far above the ground) → `jumping` (one-shot jump after that delay) → `purring` (triggered by clicking the cat in any of the above states; auto-resolves back to `active` after a timer).
 
 | State | Event | Next state |
 |---|---|---|
@@ -56,15 +56,15 @@ States: `idle` (default, sleeping animation; re-entered after a period of inacti
 | lookingUp | JUMP_TIMEOUT | jumping |
 | jumping | CLICK | purring |
 | jumping | JUMP_COMPLETE | active |
-| purring | PURR_COMPLETE or CLICK | active |
+| purring | PURR_COMPLETE | active |
 
-Any other (state, event) pair is a no-op. Movement and pointer-position checks are *not* FSM events themselves — `PetView` runs a continuous effect while `state.kind` is `active` or `lookingUp` that compares the live mouse position against the cat's x position and the ground line, dispatching `POINTER_HIGH`/`POINTER_LOW`/`JUMP_TIMEOUT` accordingly; a separate effect resets a timer on every pointer move while `active` and dispatches `INACTIVITY_TIMEOUT` if it fires uninterrupted (`INACTIVITY_TIMEOUT_MS` in `PetView.tsx`). New cat behaviors should be added to this reducer + the transition table above, kept in sync.
+Any other (state, event) pair is a no-op — notably `purring` + `CLICK`: clicking the cat again while it's already purring does *not* transition out, it only resets the purr duration in `PetView` (via a local `purrResetCount` dependency on the purr-timeout effect) so the purr continues instead of ending early. Movement and pointer-position checks are *not* FSM events themselves — `PetView` runs a continuous effect while `state.kind` is `active` or `lookingUp` that compares the live mouse position against the cat's x position and the ground line, dispatching `POINTER_HIGH`/`POINTER_LOW`/`JUMP_TIMEOUT` accordingly; a separate effect resets a timer on every pointer move while `active` and dispatches `INACTIVITY_TIMEOUT` if it fires uninterrupted (`INACTIVITY_TIMEOUT_MS` in `PetView.tsx`). New cat behaviors should be added to this reducer + the transition table above, kept in sync.
 
 ### Horizontal walk movement
 
 The cat only ever moves along the x-axis — `PetView` fixes a ground-level y once on mount and only animates x. While `active`, it walks toward `mousePosition.x` rather than snapping to it: `src/domain/cat/movement.ts`'s pure `computeWalkSpeed(distance)` scales speed with how far the pointer is (closer = slower, farther = faster, clamped past `SPEED_REFERENCE_DISTANCE`), and movement only starts after `MOVE_START_DELAY_MS` of the pointer sitting outside `MOVE_DEADZONE_PX` — mirrored by the `walk` animation only playing once that delay elapses (`isWalking` flips true); otherwise the idle animation plays even while `active`. The same module's `isPointerAboveGround(pointerY, groundY, thresholdPx)` decides when the pointer is "way above the ground" and triggers the `lookingUp` transition.
 
-The idle animation is picked outside the reducer, in `domain/cat/catAnimations.ts`'s `pickRandomIdleAnimation(rng)`, once when `PetView` mounts, and reused every time the FSM re-enters `idle`. `idleAnimations` currently holds only the sleeping clip (`idleBlink`) — `idleTailflick` is reserved for the awake-but-stationary pose shown while `active` (see `animationForState` in `PetView.tsx`), not for `idle` itself.
+`idle` always renders `idleBlink` (sleeping); `idleTailflick` is the awake-but-stationary pose shown while `active` and not walking (see `animationForState` in `PetView.tsx`). The jump itself is split across its 3 frames: the first frame is the on-ground crouch, held for `JUMP_GROUND_PHASE` (`1 / jump.frameCount`) of the leap's duration before the vertical arc starts, so the takeoff pose stays grounded and only the remaining frames show Evo airborne.
 
 ## Sprite engine
 

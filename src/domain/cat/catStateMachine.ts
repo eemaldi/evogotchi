@@ -25,7 +25,7 @@ export function catReducer(state: CatState, event: CatEvent): CatState {
       if (event.type === 'JUMP_COMPLETE') return { kind: 'active' };
       return state;
     case 'purring':
-      if (event.type === 'PURR_COMPLETE' || event.type === 'CLICK') return { kind: 'active' };
+      if (event.type === 'PURR_COMPLETE') return { kind: 'active' };
       return state;
   }
 }
