@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="32" viewBox="0 0 512 32">
+
+    <g transform="translate(0, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(32, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(64, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="18" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(96, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(128, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="26" y="16.4" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(160, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="15" y="15.2" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(192, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(224, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(256, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="7.4,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24.6,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(288, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="6.8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="25.2,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(320, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(352, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="29" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="23" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(384, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="18" y="14" width="3" height="4" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      
+    </g>
+
+    <g transform="translate(416, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="18" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      <text x="26" y="8" font-size="6" fill="#ff7fbf">~</text>
+    </g>
+
+    <g transform="translate(448, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="18" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      <text x="26" y="7" font-size="6" fill="#ff7fbf">~</text>
+    </g>
+
+    <g transform="translate(480, 0)">
+      <ellipse cx="16" cy="20" rx="10" ry="8" fill="#f5a25d" />
+      <polygon points="8,10 11,2 14,11" fill="#f08a3c" />
+      <polygon points="24,10 21,2 18,11" fill="#f08a3c" />
+      <rect x="22" y="18" width="6" height="3" fill="#d9853f" />
+      <rect x="11" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="18" y="15.5" width="3" height="1" fill="#1a1a1a" />
+      <rect x="10" y="26" width="3" height="4" fill="#d9853f" />
+      <rect x="19" y="26" width="3" height="4" fill="#d9853f" />
+      <text x="26" y="6" font-size="6" fill="#ff7fbf">~</text>
+    </g>
+</svg>

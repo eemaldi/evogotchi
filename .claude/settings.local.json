@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk npx *)",
+      "Bash(rtk ls *)",
+      "Bash(npm create *)",
+      "Bash(rtk read *)",
+      "Bash(rtk find *)",
+      "Bash(npm install *)",
+      "Bash(node scripts/generate-placeholder-sprites.mjs)",
+      "Bash(rtk vitest *)",
+      "Bash(python3 -)",
+      "Bash(timeout 30 npx vitest run src/components/pet/PetView.test.tsx)",
+      "Bash(rtk tsc *)",
+      "Bash(npm test *)",
+      "Bash(rtk npm *)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(timeout 30 bash -c 'until curl -sf http://localhost:5173 >/dev/null; do sleep 1; done')",
+      "Bash(chromium-cli --help)",
+      "Bash(node -e \"import\\('playwright'\\).then\\(\\(\\)=>console.log\\('ok'\\)\\).catch\\(e=>console.log\\('ERR',e.message\\)\\)\")",
+      "Bash(npm ls *)",
+      "Bash(find / -maxdepth 6 -iname \"playwright\" -type d)",
+      "Bash(find ~/.npm/_npx -maxdepth 3 -iname \"playwright*\" 2>/dev/null | head -20)",
+      "Read(//home/diemon/.npm/_npx/**)",
+      "Bash(NODE_PATH=/home/diemon/.npm/_npx/e41f203b7505f1fb/node_modules node --experimental-vm-modules -e \"console.log\\(require.resolve\\('playwright-core'\\)\\)\")",
+      "Bash(NODE_PATH=/home/diemon/.npm/_npx/e41f203b7505f1fb/node_modules node drive.mjs)",
+      "Bash(mkdir -p node_modules)",
+      "Bash(ln -s /home/diemon/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core node_modules/playwright-core)",
+      "Bash(node drive.mjs)",
+      "Read(//tmp/**)",
+      "Bash(rtk curl *)",
+      "Bash(rtk ps *)",
+      "Bash(timeout 20 bash -c 'until curl -sf http://localhost:5173 >/dev/null; do sleep 1; done')",
+      "Bash(node inspect2.mjs)"
+    ]
+  }
+}
