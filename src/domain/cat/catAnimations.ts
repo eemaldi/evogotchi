@@ -1,4 +1,4 @@
-import catSheetSrc from '../../assets/sprites/evo-frames.png';
+import catSheetSrc from '../../assets/sprites/evo_frames.png';
 import type { AnimationDef, SpriteSheet } from './types';
 
 const sheet: SpriteSheet = {
@@ -25,7 +25,7 @@ export const transitionWake = animation('transition-wake', 7, 3, 4, false);
 export const walk = animation('walk', 10, 3, 6, true);
 export const purr = animation('purr', 13, 3, 3, true);
 export const lookUp = animation('look-up', 16, 2, 2, true);
-export const jump = animation('jump', 18, 3, 6, false);
+export const jump = animation('jump', 18, 3, 2, false);
 
 export const idleAnimations: AnimationDef[] = [idleBlink, idleTailflick];
 

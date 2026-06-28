@@ -5,6 +5,7 @@ import { useCatStateMachine } from '../../hooks/useCatStateMachine';
 import { useMousePosition } from '../../hooks/useMousePosition';
 import { useTimeOfDay } from '../../hooks/useTimeOfDay';
 import {
+  idleTailflick,
   jump,
   lookUp,
   pickRandomIdleAnimation,
@@ -44,7 +45,7 @@ function animationForState(kind: string, idleAnimation: AnimationDef, isWalking:
     case 'jumping':
       return jump;
     default:
-      return isWalking ? walk : idleAnimation;
+      return isWalking ? walk : idleTailflick;
   }
 }
 
@@ -55,6 +56,7 @@ export function PetView() {
   const mousePosition = useMousePosition();
   const containerRef = useRef<HTMLDivElement>(null);
   const [catX, setCatX] = useState(0);
+  const [catY, setCatY] = useState(0);
   const catXRef = useRef(0);
   const groundYRef = useRef(0);
   const [catScale, setCatScale] = useState(1);
@@ -78,6 +80,7 @@ export function PetView() {
     catXRef.current = x;
     setCatX(x);
     groundYRef.current = height * ZOOMED_GROUND_LEVEL_RATIO - frameHeight;
+    setCatY(groundYRef.current);
     // Initial placement only — runs once on mount, before walking takes over.
   }, []);
 
@@ -148,11 +151,15 @@ export function PetView() {
   }, [state.kind, dispatch]);
 
   // The jump is a single committed leap toward wherever the pointer was at takeoff,
-  // covering the horizontal distance over the jump animation's duration.
+  // covering the horizontal distance over the jump animation's duration while arcing
+  // up toward the pointer's height (clamped to the container) and back down to the
+  // ground, so Evo actually leaves the ground line instead of sliding along it.
   useEffect(() => {
     if (state.kind !== 'jumping') return;
     const startX = catXRef.current;
     const targetX = mousePositionRef.current.x;
+    const groundY = groundYRef.current;
+    const apexY = Math.max(0, Math.min(mousePositionRef.current.y, groundY));
     setFlipX(targetX < startX);
     const startTime = performance.now();
 
@@ -160,12 +167,17 @@ export function PetView() {
     const tick = () => {
       const t = Math.min((performance.now() - startTime) / JUMP_DURATION_MS, 1);
       const nextX = startX + (targetX - startX) * t;
+      const nextY = groundY - (groundY - apexY) * Math.sin(t * Math.PI);
       catXRef.current = nextX;
       setCatX(nextX);
+      setCatY(nextY);
       if (t < 1) frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      setCatY(groundY);
+    };
   }, [state.kind]);
 
   useEffect(() => {
@@ -187,7 +199,7 @@ export function PetView() {
       <SceneBackground timeOfDay={timeOfDay} />
       <CatSprite
         animation={animation}
-        position={{ x: catX, y: groundYRef.current }}
+        position={{ x: catX, y: catY }}
         scale={catScale}
         flipX={flipX}
         onClick={() => dispatch({ type: 'CLICK' })}

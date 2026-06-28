@@ -105,7 +105,7 @@ describe('PetView', () => {
       fireEvent.mouseMove(window, { clientX: 200, clientY: 0 });
     });
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(2000);
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
   });
@@ -134,7 +134,7 @@ describe('PetView', () => {
 
     act(() => {
       // past the jump animation's own duration, the leap should have landed on the pointer
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(2000);
     });
     expect(getCatSprite().style.transform).toContain('translate(700px');
   });
