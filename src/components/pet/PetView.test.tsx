@@ -110,6 +110,42 @@ describe('PetView', () => {
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
   });
 
+  it('stays grounded for the jump animation\'s first frame before leaving the ground', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    act(() => {
+      fireEvent.mouseMove(window, { clientX: 200, clientY: -1000 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'jumping');
+    const groundY = getCatSprite().style.transform.match(/translate\([^,]+,\s*([-\d.]+)px\)/)?.[1];
+
+    // still within the first frame's share of the jump duration -> y unchanged
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    const yAtFirstFrame = getCatSprite().style.transform.match(/translate\([^,]+,\s*([-\d.]+)px\)/)?.[1];
+    expect(yAtFirstFrame).toBe(groundY);
+
+    // past the first frame -> airborne, y should have changed
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    const yAirborne = getCatSprite().style.transform.match(/translate\([^,]+,\s*([-\d.]+)px\)/)?.[1];
+    expect(yAirborne).not.toBe(groundY);
+  });
+
   it('leaps to the pointer x position while jumping', () => {
     render(<PetView />);
     act(() => {
@@ -159,6 +195,52 @@ describe('PetView', () => {
       fireEvent.click(getCatSprite());
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'purring');
+  });
+
+  it('falls back asleep after a period of inactivity while active', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
+
+    act(() => {
+      vi.advanceTimersByTime(20000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'idle');
+    expect(getCatSprite()).toHaveAttribute('data-animation-id', 'idle-blink');
+  });
+
+  it('resets the inactivity timer on pointer movement instead of falling asleep', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(15000);
+    });
+    act(() => {
+      fireEvent.mouseMove(window, { clientX: 300, clientY: 0 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    act(() => {
+      vi.advanceTimersByTime(15000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
+  });
+
+  it('starts in the idle state already showing the sleeping animation', () => {
+    render(<PetView />);
+    expect(getCatSprite()).toHaveAttribute('data-animation-id', 'idle-blink');
   });
 
   it('walks toward a distant pointer after the start delay', () => {

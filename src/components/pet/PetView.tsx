@@ -18,9 +18,13 @@ import type { AnimationDef } from '../../domain/cat/types';
 
 const PURR_DURATION_MS = 2500;
 const JUMP_DELAY_MS = 5000;
+const INACTIVITY_TIMEOUT_MS = 20000;
 // Matches the jump animation's own length (frameCount / fps), so the horizontal
 // leap lands exactly as the one-shot animation finishes.
 const JUMP_DURATION_MS = (jump.frameCount / jump.fps) * 1000;
+// The animation's first frame is the on-ground crouch; only the remaining
+// frames should show Evo airborne, so hold the ground line for that long.
+const JUMP_GROUND_PHASE = 1 / jump.frameCount;
 const MOVE_START_DELAY_MS = 300;
 const MOVE_DEADZONE_PX = 6;
 const POINTER_HIGH_THRESHOLD_PX = 120;
@@ -143,6 +147,13 @@ export function PetView() {
     }
   }, [mousePosition, state.kind, dispatch]);
 
+  // Falls back asleep if left alone for a while; any pointer movement resets the timer.
+  useEffect(() => {
+    if (state.kind !== 'active') return;
+    const timeout = setTimeout(() => dispatch({ type: 'INACTIVITY_TIMEOUT' }), INACTIVITY_TIMEOUT_MS);
+    return () => clearTimeout(timeout);
+  }, [state.kind, mousePosition, dispatch]);
+
   // After looking up for a while with no luck, jump to try to catch the pointer.
   useEffect(() => {
     if (state.kind !== 'lookingUp') return;
@@ -167,7 +178,8 @@ export function PetView() {
     const tick = () => {
       const t = Math.min((performance.now() - startTime) / JUMP_DURATION_MS, 1);
       const nextX = startX + (targetX - startX) * t;
-      const nextY = groundY - (groundY - apexY) * Math.sin(t * Math.PI);
+      const airborneT = Math.max(0, (t - JUMP_GROUND_PHASE) / (1 - JUMP_GROUND_PHASE));
+      const nextY = groundY - (groundY - apexY) * Math.sin(airborneT * Math.PI);
       catXRef.current = nextX;
       setCatX(nextX);
       setCatY(nextY);

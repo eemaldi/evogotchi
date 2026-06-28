@@ -18,12 +18,13 @@ describe('catReducer', () => {
     'POINTER_LOW',
     'JUMP_TIMEOUT',
     'JUMP_COMPLETE',
+    'INACTIVITY_TIMEOUT',
   ];
 
   const expected: Record<CatState['kind'], Partial<Record<CatEvent['type'], CatState['kind']>>> = {
     idle: { CLICK: 'transitioning' },
     transitioning: { TRANSITION_COMPLETE: 'active' },
-    active: { CLICK: 'purring', POINTER_HIGH: 'lookingUp' },
+    active: { CLICK: 'purring', POINTER_HIGH: 'lookingUp', INACTIVITY_TIMEOUT: 'idle' },
     lookingUp: { CLICK: 'purring', POINTER_LOW: 'active', JUMP_TIMEOUT: 'jumping' },
     jumping: { CLICK: 'purring', JUMP_COMPLETE: 'active' },
     purring: { PURR_COMPLETE: 'active', CLICK: 'active' },

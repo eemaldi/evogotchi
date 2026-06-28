@@ -13,6 +13,7 @@ export function catReducer(state: CatState, event: CatEvent): CatState {
     case 'active':
       if (event.type === 'CLICK') return { kind: 'purring' };
       if (event.type === 'POINTER_HIGH') return { kind: 'lookingUp' };
+      if (event.type === 'INACTIVITY_TIMEOUT') return { kind: 'idle' };
       return state;
     case 'lookingUp':
       if (event.type === 'CLICK') return { kind: 'purring' };

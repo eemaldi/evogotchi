@@ -13,7 +13,8 @@ export type CatEvent =
   | { type: 'POINTER_HIGH' }
   | { type: 'POINTER_LOW' }
   | { type: 'JUMP_TIMEOUT' }
-  | { type: 'JUMP_COMPLETE' };
+  | { type: 'JUMP_COMPLETE' }
+  | { type: 'INACTIVITY_TIMEOUT' };
 
 export interface SpriteSheet {
   src: string;

@@ -42,7 +42,7 @@ src/
 
 `src/domain/cat/catStateMachine.ts` — a pure reducer, no React dependency.
 
-States: `idle` (default, random idle loop) → `transitioning` (one-shot "wake up" animation, triggered by clicking the idle cat) → `active` (walks horizontally toward the mouse) → `lookingUp` (sits and looks up when the pointer is held far above the ground) → `jumping` (one-shot jump after 5s spent looking up) → `purring` (triggered by clicking the cat in any of the above states; auto-resolves back to `active` after a timer, or immediately on another click).
+States: `idle` (default, sleeping animation; re-entered after a period of inactivity) → `transitioning` (one-shot "wake up" animation, triggered by clicking the idle cat) → `active` (walks horizontally toward the mouse) → `lookingUp` (sits and looks up when the pointer is held far above the ground) → `jumping` (one-shot jump after 5s spent looking up) → `purring` (triggered by clicking the cat in any of the above states; auto-resolves back to `active` after a timer, or immediately on another click).
 
 | State | Event | Next state |
 |---|---|---|
@@ -50,6 +50,7 @@ States: `idle` (default, random idle loop) → `transitioning` (one-shot "wake u
 | transitioning | TRANSITION_COMPLETE | active |
 | active | CLICK | purring |
 | active | POINTER_HIGH | lookingUp |
+| active | INACTIVITY_TIMEOUT | idle |
 | lookingUp | CLICK | purring |
 | lookingUp | POINTER_LOW | active |
 | lookingUp | JUMP_TIMEOUT | jumping |
@@ -57,13 +58,13 @@ States: `idle` (default, random idle loop) → `transitioning` (one-shot "wake u
 | jumping | JUMP_COMPLETE | active |
 | purring | PURR_COMPLETE or CLICK | active |
 
-Any other (state, event) pair is a no-op. Movement and pointer-position checks are *not* FSM events themselves — `PetView` runs a continuous effect while `state.kind` is `active` or `lookingUp` that compares the live mouse position against the cat's x position and the ground line, dispatching `POINTER_HIGH`/`POINTER_LOW`/`JUMP_TIMEOUT` accordingly. New cat behaviors should be added to this reducer + the transition table above, kept in sync.
+Any other (state, event) pair is a no-op. Movement and pointer-position checks are *not* FSM events themselves — `PetView` runs a continuous effect while `state.kind` is `active` or `lookingUp` that compares the live mouse position against the cat's x position and the ground line, dispatching `POINTER_HIGH`/`POINTER_LOW`/`JUMP_TIMEOUT` accordingly; a separate effect resets a timer on every pointer move while `active` and dispatches `INACTIVITY_TIMEOUT` if it fires uninterrupted (`INACTIVITY_TIMEOUT_MS` in `PetView.tsx`). New cat behaviors should be added to this reducer + the transition table above, kept in sync.
 
 ### Horizontal walk movement
 
 The cat only ever moves along the x-axis — `PetView` fixes a ground-level y once on mount and only animates x. While `active`, it walks toward `mousePosition.x` rather than snapping to it: `src/domain/cat/movement.ts`'s pure `computeWalkSpeed(distance)` scales speed with how far the pointer is (closer = slower, farther = faster, clamped past `SPEED_REFERENCE_DISTANCE`), and movement only starts after `MOVE_START_DELAY_MS` of the pointer sitting outside `MOVE_DEADZONE_PX` — mirrored by the `walk` animation only playing once that delay elapses (`isWalking` flips true); otherwise the idle animation plays even while `active`. The same module's `isPointerAboveGround(pointerY, groundY, thresholdPx)` decides when the pointer is "way above the ground" and triggers the `lookingUp` transition.
 
-Idle animation variety (multiple idle clips) is handled outside the reducer, in `domain/cat/catAnimations.ts`'s `pickRandomIdleAnimation(rng)`, picked once when `PetView` mounts (the FSM never re-enters `idle`).
+The idle animation is picked outside the reducer, in `domain/cat/catAnimations.ts`'s `pickRandomIdleAnimation(rng)`, once when `PetView` mounts, and reused every time the FSM re-enters `idle`. `idleAnimations` currently holds only the sleeping clip (`idleBlink`) — `idleTailflick` is reserved for the awake-but-stationary pose shown while `active` (see `animationForState` in `PetView.tsx`), not for `idle` itself.
 
 ## Sprite engine
 
