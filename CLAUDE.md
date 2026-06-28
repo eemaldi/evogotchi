@@ -102,6 +102,10 @@ No router: `src/views/viewTypes.ts` defines `AppView` and the `APP_VIEWS` list t
 
 Sprites and backgrounds live in `src/assets/sprites/` and `src/assets/backgrounds/`. Real pixel-art assets can replace the generated placeholders directly (same file paths) — no code changes required as long as frame geometry in `catAnimations.ts` is updated to match the new sheet.
 
+## Skill usage
+
+Before starting work on a task that doesn't clearly match an existing in-repo convention (a new domain like deployment, CI, design tooling, etc.), invoke the `find-skills` skill to check whether an installable skill already covers it, rather than improvising from scratch.
+
 ## Known gaps (deliberate phase-1 scope)
 
 - Camera view is a stub only — no webcam integration yet.

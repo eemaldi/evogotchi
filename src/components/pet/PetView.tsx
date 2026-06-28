@@ -28,6 +28,8 @@ const GROUND_LEVEL_RATIO = 380 / 450;
 // The background zooms in around its bottom edge (see BACKGROUND_ZOOM), which pushes
 // the on-screen ground line up proportionally — recompute where it lands post-zoom.
 const ZOOMED_GROUND_LEVEL_RATIO = 1 - (1 - GROUND_LEVEL_RATIO) * BACKGROUND_ZOOM;
+// Evo's bounding box targets roughly 1/9th of the screen's area.
+const CAT_AREA_RATIO = 1 / 9;
 
 function animationForState(kind: string, idleAnimation: AnimationDef, isWalking: boolean): AnimationDef {
   switch (kind) {
@@ -55,10 +57,13 @@ export function PetView() {
   const [catX, setCatX] = useState(0);
   const catXRef = useRef(0);
   const groundYRef = useRef(0);
+  const [catScale, setCatScale] = useState(1);
   const [flipX, setFlipX] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
   const isWalkingRef = useRef(false);
   const walkStartTimeoutRef = useRef<number | null>(null);
+  const mousePositionRef = useRef(mousePosition);
+  mousePositionRef.current = mousePosition;
 
   const isMoving = state.kind === 'active' || state.kind === 'lookingUp';
   const { frameWidth, frameHeight } = idleAnimation.sheet;
@@ -67,6 +72,8 @@ export function PetView() {
     const container = containerRef.current;
     if (!container) return;
     const { width, height } = container.getBoundingClientRect();
+    const scale = Math.sqrt((width * height * CAT_AREA_RATIO) / (frameWidth * frameHeight));
+    setCatScale(scale);
     const x = width / 2 - frameWidth / 2;
     catXRef.current = x;
     setCatX(x);
@@ -140,27 +147,25 @@ export function PetView() {
     return () => clearTimeout(timeout);
   }, [state.kind, dispatch]);
 
-  // While jumping, leap horizontally toward where the pointer was at takeoff,
-  // landing on it by the time the one-shot jump animation completes.
+  // The jump is a single committed leap toward wherever the pointer was at takeoff,
+  // covering the horizontal distance over the jump animation's duration.
   useEffect(() => {
     if (state.kind !== 'jumping') return;
     const startX = catXRef.current;
-    const targetX = mousePosition.x;
+    const targetX = mousePositionRef.current.x;
     setFlipX(targetX < startX);
     const startTime = performance.now();
+
     let frameId: number;
     const tick = () => {
-      const progress = Math.min((performance.now() - startTime) / JUMP_DURATION_MS, 1);
-      const nextX = startX + (targetX - startX) * progress;
+      const t = Math.min((performance.now() - startTime) / JUMP_DURATION_MS, 1);
+      const nextX = startX + (targetX - startX) * t;
       catXRef.current = nextX;
       setCatX(nextX);
-      if (progress < 1) frameId = requestAnimationFrame(tick);
+      if (t < 1) frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-    // mousePosition deliberately excluded — the jump targets where the pointer
-    // was at takeoff, not wherever it moves to mid-leap.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.kind]);
 
   useEffect(() => {
@@ -177,13 +182,13 @@ export function PetView() {
       data-testid="pet-view"
       data-cat-state={state.kind}
       data-cat-walking={isWalking}
-      style={{ position: 'relative', width: '100%', height: '100%' }}
+      style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}
     >
       <SceneBackground timeOfDay={timeOfDay} />
       <CatSprite
         animation={animation}
         position={{ x: catX, y: groundYRef.current }}
-        scale={BACKGROUND_ZOOM}
+        scale={catScale}
         flipX={flipX}
         onClick={() => dispatch({ type: 'CLICK' })}
         onAnimationComplete={() => {
