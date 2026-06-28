@@ -9,13 +9,23 @@ describe('initialCatState', () => {
 });
 
 describe('catReducer', () => {
-  const states: CatState['kind'][] = ['idle', 'transitioning', 'active', 'purring'];
-  const events: CatEvent['type'][] = ['CLICK', 'TRANSITION_COMPLETE', 'PURR_COMPLETE'];
+  const states: CatState['kind'][] = ['idle', 'transitioning', 'active', 'lookingUp', 'jumping', 'purring'];
+  const events: CatEvent['type'][] = [
+    'CLICK',
+    'TRANSITION_COMPLETE',
+    'PURR_COMPLETE',
+    'POINTER_HIGH',
+    'POINTER_LOW',
+    'JUMP_TIMEOUT',
+    'JUMP_COMPLETE',
+  ];
 
   const expected: Record<CatState['kind'], Partial<Record<CatEvent['type'], CatState['kind']>>> = {
     idle: { CLICK: 'transitioning' },
     transitioning: { TRANSITION_COMPLETE: 'active' },
-    active: { CLICK: 'purring' },
+    active: { CLICK: 'purring', POINTER_HIGH: 'lookingUp' },
+    lookingUp: { CLICK: 'purring', POINTER_LOW: 'active', JUMP_TIMEOUT: 'jumping' },
+    jumping: { CLICK: 'purring', JUMP_COMPLETE: 'active' },
     purring: { PURR_COMPLETE: 'active', CLICK: 'active' },
   };
 

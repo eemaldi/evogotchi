@@ -2,12 +2,18 @@ export type CatState =
   | { kind: 'idle' }
   | { kind: 'transitioning' }
   | { kind: 'active' }
+  | { kind: 'lookingUp' }
+  | { kind: 'jumping' }
   | { kind: 'purring' };
 
 export type CatEvent =
   | { type: 'CLICK' }
   | { type: 'TRANSITION_COMPLETE' }
-  | { type: 'PURR_COMPLETE' };
+  | { type: 'PURR_COMPLETE' }
+  | { type: 'POINTER_HIGH' }
+  | { type: 'POINTER_LOW' }
+  | { type: 'JUMP_TIMEOUT' }
+  | { type: 'JUMP_COMPLETE' };
 
 export interface SpriteSheet {
   src: string;

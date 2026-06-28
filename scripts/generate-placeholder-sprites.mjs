@@ -12,14 +12,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const FRAME_SIZE = 32;
-const COLUMNS = 16;
+const COLUMNS = 21;
 
 // Frame ranges (must match src/domain/cat/catAnimations.ts):
 // 0-3   idle-blink      (loop)
 // 4-6   idle-tailflick  (loop)
 // 7-9   transition-wake (one-shot)
-// 10-12 active-follow   (loop)
+// 10-12 walk            (loop)
 // 13-15 purr            (loop)
+// 16-17 look-up         (loop)
+// 18-20 jump            (one-shot)
 const BODY = '#f5a25d';
 const BODY_DARK = '#d9853f';
 const EAR = '#f08a3c';
@@ -34,20 +36,27 @@ function frameSvg(index) {
   const legShift = isWalk ? [0, 3, 0][index - 10] : 0;
   const isPurr = index >= 13 && index <= 15;
   const purrPulse = isPurr ? [0, 1, 2][index - 13] : 0;
+  const isLookUp = index >= 16 && index <= 17;
+  const lookUpTilt = isLookUp ? [3, 5][index - 16] : 0;
+  const isJump = index >= 18 && index <= 20;
+  const jumpLift = isJump ? [0, 6, 2][index - 18] : 0;
+  const jumpLegShift = isJump ? [2, 4, 1][index - 18] : 0;
 
   const eyeHeight = blinkClosed ? 1 : isPurr ? 1 : 4;
   const tailX = 22 + tailOffset;
+  const bodyCy = 20 - jumpLift;
+  const eyeY = 16 - jumpLift - lookUpTilt;
 
   return `
     <g transform="translate(${index * FRAME_SIZE}, 0)">
-      <ellipse cx="16" cy="20" rx="10" ry="8" fill="${BODY}" />
-      <polygon points="${8 - earPerk * 0.3},10 11,2 14,11" fill="${EAR}" />
-      <polygon points="${24 + earPerk * 0.3},10 21,2 18,11" fill="${EAR}" />
-      <rect x="${tailX}" y="${18 - Math.abs(tailOffset) * 0.4}" width="6" height="3" fill="${BODY_DARK}" />
-      <rect x="11" y="${16 - eyeHeight / 2}" width="3" height="${eyeHeight}" fill="${EYE}" />
-      <rect x="18" y="${16 - eyeHeight / 2}" width="3" height="${eyeHeight}" fill="${EYE}" />
-      <rect x="10" y="${26 + legShift}" width="3" height="4" fill="${BODY_DARK}" />
-      <rect x="19" y="${26 - legShift}" width="3" height="4" fill="${BODY_DARK}" />
+      <ellipse cx="16" cy="${bodyCy}" rx="10" ry="8" fill="${BODY}" />
+      <polygon points="${8 - earPerk * 0.3},${10 - jumpLift} 11,${2 - jumpLift} 14,${11 - jumpLift}" fill="${EAR}" />
+      <polygon points="${24 + earPerk * 0.3},${10 - jumpLift} 21,${2 - jumpLift} 18,${11 - jumpLift}" fill="${EAR}" />
+      <rect x="${tailX}" y="${18 - Math.abs(tailOffset) * 0.4 - jumpLift}" width="6" height="3" fill="${BODY_DARK}" />
+      <rect x="11" y="${eyeY - eyeHeight / 2}" width="3" height="${eyeHeight}" fill="${EYE}" />
+      <rect x="18" y="${eyeY - eyeHeight / 2}" width="3" height="${eyeHeight}" fill="${EYE}" />
+      <rect x="10" y="${26 + legShift - jumpLegShift}" width="3" height="4" fill="${BODY_DARK}" />
+      <rect x="19" y="${26 - legShift - jumpLegShift}" width="3" height="4" fill="${BODY_DARK}" />
       ${isPurr ? `<text x="26" y="${8 - purrPulse}" font-size="6" fill="#ff7fbf">~</text>` : ''}
     </g>`;
 }

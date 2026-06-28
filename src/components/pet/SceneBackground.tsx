@@ -11,6 +11,12 @@ export interface SceneBackgroundProps {
   timeOfDay: TimeOfDay;
 }
 
+// Zooms the background in around the ground line so the sky's empty space is
+// cropped instead of dominating the frame. Keep in sync with
+// BACKGROUND_ZOOM in PetView.tsx, which derives the on-screen ground line
+// from this same factor.
+export const BACKGROUND_ZOOM = 1.4;
+
 export function SceneBackground({ timeOfDay }: SceneBackgroundProps) {
   return (
     <div
@@ -23,6 +29,8 @@ export function SceneBackground({ timeOfDay }: SceneBackgroundProps) {
         inset: 0,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
+        transform: `scale(${BACKGROUND_ZOOM})`,
+        transformOrigin: 'center bottom',
       }}
     />
   );

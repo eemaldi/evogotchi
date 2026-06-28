@@ -5,7 +5,7 @@ const sheet: SpriteSheet = {
   src: catSheetSrc,
   frameWidth: 32,
   frameHeight: 32,
-  columns: 16,
+  columns: 21,
 };
 
 function animation(
@@ -22,8 +22,10 @@ function animation(
 export const idleBlink = animation('idle-blink', 0, 4, 2, true);
 export const idleTailflick = animation('idle-tailflick', 4, 3, 2, true);
 export const transitionWake = animation('transition-wake', 7, 3, 4, false);
-export const activeFollow = animation('active-follow', 10, 3, 4, true);
+export const walk = animation('walk', 10, 3, 6, true);
 export const purr = animation('purr', 13, 3, 3, true);
+export const lookUp = animation('look-up', 16, 2, 2, true);
+export const jump = animation('jump', 18, 3, 6, false);
 
 export const idleAnimations: AnimationDef[] = [idleBlink, idleTailflick];
 

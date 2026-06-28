@@ -1,21 +1,35 @@
-import { useEffect, useState } from 'react';
-import { SceneBackground } from './SceneBackground';
+import { useEffect, useRef, useState } from 'react';
+import { BACKGROUND_ZOOM, SceneBackground } from './SceneBackground';
 import { CatSprite } from './CatSprite';
 import { useCatStateMachine } from '../../hooks/useCatStateMachine';
-import { useMousePosition, type Point } from '../../hooks/useMousePosition';
+import { useMousePosition } from '../../hooks/useMousePosition';
 import { useTimeOfDay } from '../../hooks/useTimeOfDay';
 import {
-  activeFollow,
+  jump,
+  lookUp,
   pickRandomIdleAnimation,
   purr,
   transitionWake,
+  walk,
 } from '../../domain/cat/catAnimations';
+import { computeWalkSpeed, isPointerAboveGround } from '../../domain/cat/movement';
 import type { AnimationDef } from '../../domain/cat/types';
 
 const PURR_DURATION_MS = 2500;
-const FOLLOW_EASE = 0.15;
+const JUMP_DELAY_MS = 5000;
+// Matches the jump animation's own length (frameCount / fps), so the horizontal
+// leap lands exactly as the one-shot animation finishes.
+const JUMP_DURATION_MS = (jump.frameCount / jump.fps) * 1000;
+const MOVE_START_DELAY_MS = 300;
+const MOVE_DEADZONE_PX = 6;
+const POINTER_HIGH_THRESHOLD_PX = 120;
+// Matches the ground rect (y=380 of 450) drawn by scripts/generate-placeholder-sprites.mjs.
+const GROUND_LEVEL_RATIO = 380 / 450;
+// The background zooms in around its bottom edge (see BACKGROUND_ZOOM), which pushes
+// the on-screen ground line up proportionally — recompute where it lands post-zoom.
+const ZOOMED_GROUND_LEVEL_RATIO = 1 - (1 - GROUND_LEVEL_RATIO) * BACKGROUND_ZOOM;
 
-function animationForState(kind: string, idleAnimation: AnimationDef): AnimationDef {
+function animationForState(kind: string, idleAnimation: AnimationDef, isWalking: boolean): AnimationDef {
   switch (kind) {
     case 'idle':
       return idleAnimation;
@@ -23,8 +37,12 @@ function animationForState(kind: string, idleAnimation: AnimationDef): Animation
       return transitionWake;
     case 'purring':
       return purr;
+    case 'lookingUp':
+      return lookUp;
+    case 'jumping':
+      return jump;
     default:
-      return activeFollow;
+      return isWalking ? walk : idleAnimation;
   }
 }
 
@@ -33,26 +51,117 @@ export function PetView() {
   const { state, dispatch } = useCatStateMachine();
   const timeOfDay = useTimeOfDay();
   const mousePosition = useMousePosition();
-  const [catPosition, setCatPosition] = useState<Point>({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [catX, setCatX] = useState(0);
+  const catXRef = useRef(0);
+  const groundYRef = useRef(0);
   const [flipX, setFlipX] = useState(false);
+  const [isWalking, setIsWalking] = useState(false);
+  const isWalkingRef = useRef(false);
+  const walkStartTimeoutRef = useRef<number | null>(null);
 
-  const isFollowing = state.kind === 'active' || state.kind === 'purring';
+  const isMoving = state.kind === 'active' || state.kind === 'lookingUp';
+  const { frameWidth, frameHeight } = idleAnimation.sheet;
 
   useEffect(() => {
-    if (!isFollowing) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const { width, height } = container.getBoundingClientRect();
+    const x = width / 2 - frameWidth / 2;
+    catXRef.current = x;
+    setCatX(x);
+    groundYRef.current = height * ZOOMED_GROUND_LEVEL_RATIO - frameHeight;
+    // Initial placement only — runs once on mount, before walking takes over.
+  }, []);
+
+  // Horizontal-only walk toward the pointer: starts after a small delay and
+  // speeds up the farther away the pointer is (see computeWalkSpeed).
+  useEffect(() => {
+    if (!isMoving) {
+      isWalkingRef.current = false;
+      setIsWalking(false);
+      if (walkStartTimeoutRef.current !== null) {
+        clearTimeout(walkStartTimeoutRef.current);
+        walkStartTimeoutRef.current = null;
+      }
+      return;
+    }
+
     let frameId: number;
     const tick = () => {
-      setCatPosition((prev) => {
-        const dx = mousePosition.x - prev.x;
-        const dy = mousePosition.y - prev.y;
-        if (Math.abs(dx) > 1) setFlipX(dx < 0);
-        return { x: prev.x + dx * FOLLOW_EASE, y: prev.y + dy * FOLLOW_EASE };
-      });
+      const dx = mousePosition.x - catXRef.current;
+      const distance = Math.abs(dx);
+
+      if (distance <= MOVE_DEADZONE_PX) {
+        if (walkStartTimeoutRef.current !== null) {
+          clearTimeout(walkStartTimeoutRef.current);
+          walkStartTimeoutRef.current = null;
+        }
+        if (isWalkingRef.current) {
+          isWalkingRef.current = false;
+          setIsWalking(false);
+        }
+      } else if (!isWalkingRef.current && walkStartTimeoutRef.current === null) {
+        walkStartTimeoutRef.current = window.setTimeout(() => {
+          walkStartTimeoutRef.current = null;
+          isWalkingRef.current = true;
+          setIsWalking(true);
+        }, MOVE_START_DELAY_MS);
+      }
+
+      if (isWalkingRef.current) {
+        const step = Math.min(computeWalkSpeed(distance), distance) * Math.sign(dx);
+        const nextX = catXRef.current + step;
+        catXRef.current = nextX;
+        setCatX(nextX);
+        setFlipX(dx < 0);
+      }
+
       frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [isFollowing, mousePosition]);
+  }, [isMoving, mousePosition]);
+
+  // Pointer way above the ground -> sit and look up at it.
+  useEffect(() => {
+    const pointerHigh = isPointerAboveGround(mousePosition.y, groundYRef.current, POINTER_HIGH_THRESHOLD_PX);
+    if (state.kind === 'active' && pointerHigh) {
+      dispatch({ type: 'POINTER_HIGH' });
+    } else if (state.kind === 'lookingUp' && !pointerHigh) {
+      dispatch({ type: 'POINTER_LOW' });
+    }
+  }, [mousePosition, state.kind, dispatch]);
+
+  // After looking up for a while with no luck, jump to try to catch the pointer.
+  useEffect(() => {
+    if (state.kind !== 'lookingUp') return;
+    const timeout = setTimeout(() => dispatch({ type: 'JUMP_TIMEOUT' }), JUMP_DELAY_MS);
+    return () => clearTimeout(timeout);
+  }, [state.kind, dispatch]);
+
+  // While jumping, leap horizontally toward where the pointer was at takeoff,
+  // landing on it by the time the one-shot jump animation completes.
+  useEffect(() => {
+    if (state.kind !== 'jumping') return;
+    const startX = catXRef.current;
+    const targetX = mousePosition.x;
+    setFlipX(targetX < startX);
+    const startTime = performance.now();
+    let frameId: number;
+    const tick = () => {
+      const progress = Math.min((performance.now() - startTime) / JUMP_DURATION_MS, 1);
+      const nextX = startX + (targetX - startX) * progress;
+      catXRef.current = nextX;
+      setCatX(nextX);
+      if (progress < 1) frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+    // mousePosition deliberately excluded — the jump targets where the pointer
+    // was at takeoff, not wherever it moves to mid-leap.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.kind]);
 
   useEffect(() => {
     if (state.kind !== 'purring') return;
@@ -60,18 +169,26 @@ export function PetView() {
     return () => clearTimeout(timeout);
   }, [state.kind, dispatch]);
 
-  const animation = animationForState(state.kind, idleAnimation);
+  const animation = animationForState(state.kind, idleAnimation, isWalking);
 
   return (
-    <div data-testid="pet-view" data-cat-state={state.kind} style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div
+      ref={containerRef}
+      data-testid="pet-view"
+      data-cat-state={state.kind}
+      data-cat-walking={isWalking}
+      style={{ position: 'relative', width: '100%', height: '100%' }}
+    >
       <SceneBackground timeOfDay={timeOfDay} />
       <CatSprite
         animation={animation}
-        position={catPosition}
+        position={{ x: catX, y: groundYRef.current }}
+        scale={BACKGROUND_ZOOM}
         flipX={flipX}
         onClick={() => dispatch({ type: 'CLICK' })}
         onAnimationComplete={() => {
           if (state.kind === 'transitioning') dispatch({ type: 'TRANSITION_COMPLETE' });
+          if (state.kind === 'jumping') dispatch({ type: 'JUMP_COMPLETE' });
         }}
       />
     </div>

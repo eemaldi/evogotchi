@@ -56,4 +56,126 @@ describe('PetView', () => {
     });
     expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
   });
+
+  it('clicking again during purring returns to active immediately, without waiting out the purr duration', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'purring');
+
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
+  });
+
+  it('sits and looks up when the pointer is far above the ground, then jumps after a delay', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
+
+    act(() => {
+      fireEvent.mouseMove(window, { clientX: 200, clientY: -1000 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'lookingUp');
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'jumping');
+
+    act(() => {
+      // pointer comes back down before the jump animation finishes
+      fireEvent.mouseMove(window, { clientX: 200, clientY: 0 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'active');
+  });
+
+  it('leaps to the pointer x position while jumping', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    act(() => {
+      fireEvent.mouseMove(window, { clientX: 700, clientY: -1000 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'lookingUp');
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'jumping');
+
+    act(() => {
+      // past the jump animation's own duration, the leap should have landed on the pointer
+      vi.advanceTimersByTime(1000);
+    });
+    expect(getCatSprite().style.transform).toContain('translate(700px');
+  });
+
+  it('lets a click during look-up interrupt the jump and go straight to purring', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    act(() => {
+      fireEvent.mouseMove(window, { clientX: 200, clientY: -1000 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'lookingUp');
+
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    expect(screen.getByTestId('pet-view')).toHaveAttribute('data-cat-state', 'purring');
+  });
+
+  it('walks toward a distant pointer after the start delay', () => {
+    render(<PetView />);
+    act(() => {
+      fireEvent.click(getCatSprite());
+    });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    act(() => {
+      fireEvent.mouseMove(window, { clientX: 500, clientY: 0 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(getCatSprite()).toHaveAttribute('data-animation-id', 'walk');
+  });
 });

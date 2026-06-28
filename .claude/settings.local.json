@@ -32,7 +32,8 @@
       "Bash(rtk curl *)",
       "Bash(rtk ps *)",
       "Bash(timeout 20 bash -c 'until curl -sf http://localhost:5173 >/dev/null; do sleep 1; done')",
-      "Bash(node inspect2.mjs)"
+      "Bash(node inspect2.mjs)",
+      "Bash(rtk grep *)"
     ]
   }
 }
